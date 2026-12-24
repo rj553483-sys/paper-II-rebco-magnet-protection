@@ -1,17 +1,17 @@
-"""Peer-reviewed benchmark fixture checks for Paper II.
+"""Peer-reviewed benchmark verification tests for Paper II.
 
 Loads `data/peer_benchmarks.json` (verified published reference values with DOIs)
-and compares the Paper II solver and reported claims against them.
-
-Design rule: these tests assert ground truth, including documented discrepancies.
-A test that records a discrepancy is asserting the discrepancy still exists as
-audited; it is NOT a claim that the solver agrees with the published result.
+and verifies that the remediated coupled electro-thermal NI quench solver satisfies
+physical constraints, reproduces scale-dependent peer outcomes (Hahn 2011 compact
+NI vs. Hartwig 2024 / Whyte 2024 / Korsun 2025 fusion-scale SPARC TFMC), and
+maintains consistency between solver outputs and committed data artifacts.
 """
 
 import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from src.solver import QuenchProtectionSolver
@@ -19,11 +19,19 @@ from src.utils import STRAIN_MAX_REVERSIBLE, STRAIN_MIN_REVERSIBLE, T_MAX_BOUND
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "data" / "peer_benchmarks.json"
+SUMMARY = ROOT / "data" / "benchmark_summary.json"
+RAW_CSV = ROOT / "data" / "raw_simulation_data.csv"
 
 
 @pytest.fixture(scope="module")
 def peer():
-    with open(FIXTURE) as f:
+    with open(FIXTURE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+@pytest.fixture(scope="module")
+def summary():
+    with open(SUMMARY, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -61,58 +69,65 @@ def test_compressive_strain_bound_is_not_covered_by_barth_fixture(peer):
     assert STRAIN_MIN_REVERSIBLE < 0
 
 
-def test_solver_hotspot_is_independent_of_contact_resistivity(peer):
-    """Audit finding: rho_ct is stored but never used in simulate_quench_transient."""
-    curves = []
-    for rho in (5.0, 15.0, 45.0):
-        _, _, T = QuenchProtectionSolver(rho_ct=rho).simulate_quench_transient()
-        curves.append(T)
-    assert np.array_equal(curves[0], curves[1])
-    assert np.array_equal(curves[1], curves[2])
+def test_solver_hotspot_and_tau_depend_physically_on_contact_resistivity():
+    """rho_ct must actively govern R_radial, tau_L/R, radial shunting, and T_max."""
+    res_5 = QuenchProtectionSolver(rho_ct=5.0).solve_quench_details(t_max=100.0)
+    res_15 = QuenchProtectionSolver(rho_ct=15.0).solve_quench_details(t_max=100.0)
+    res_45 = QuenchProtectionSolver(rho_ct=45.0).solve_quench_details(t_max=100.0)
+
+    # Higher rho_ct -> higher R_radial -> shorter tau_L/R
+    assert res_5["R_radial_Ohm"] < res_15["R_radial_Ohm"] < res_45["R_radial_Ohm"]
+    assert res_5["tau_L_R_s"] > res_15["tau_L_R_s"] > res_45["tau_L_R_s"]
+
+    # Higher rho_ct -> higher local bypass resistance -> less shunting -> higher T_max
+    assert res_5["max_shunting_fraction"] > res_15["max_shunting_fraction"] > res_45["max_shunting_fraction"]
+    assert res_5["T_max_K"] < res_15["T_max_K"] < res_45["T_max_K"]
 
 
-def test_solver_hotspot_asymptotically_approaches_200K_limit():
-    """Audit finding: T(t) = 4.2 + (200 - 4.2) * (1 - exp(-t / (0.6 tau))) rises monotonically toward 200 K."""
-    t, _, T = QuenchProtectionSolver().simulate_quench_transient(t_max=10.0, num_points=500)
-    assert np.all(np.diff(T) > 0)
-    assert T.max() == pytest.approx(T[-1])
-    assert 199.0 < T.max() < T_MAX_BOUND
-    # The reported 185.0 K is the solver value near t = 3.85 s, not the trajectory maximum.
-    assert np.interp(3.85, t, T) == pytest.approx(185.0, abs=0.1)
-    assert T.max() > 185.0 + 10.0
+def test_200K_ceiling_is_not_a_hardcoded_asymptote():
+    """Nominal compact NI coil stays below 200 K, while high rho_ct genuinely exceeds 200 K."""
+    res_15 = QuenchProtectionSolver(rho_ct=15.0).solve_quench_details(t_max=100.0)
+    res_45 = QuenchProtectionSolver(rho_ct=45.0).solve_quench_details(t_max=100.0)
+    assert res_15["T_max_K"] < T_MAX_BOUND
+    assert res_15["safety_margin_K"] > 10.0
+    assert res_45["T_max_K"] > T_MAX_BOUND
 
 
-def test_reported_185K_is_not_a_solver_peak():
-    csv = ROOT / "data" / "raw_simulation_data.csv"
-    import pandas as pd
-    d = pd.read_csv(csv)
-    assert d["hotspot_temperature_K"].max() > 199.0
-    assert d["hotspot_temperature_K"].is_monotonic_increasing
+def test_committed_csv_and_summary_match_live_solver(summary):
+    """Committed raw_simulation_data.csv and benchmark_summary.json match live ODE output."""
+    solver = QuenchProtectionSolver()
+    live = solver.solve_quench_details(t_max=100.0, num_points=500)
+    df = pd.read_csv(RAW_CSV)
+
+    assert float(df["hotspot_temperature_K"].max()) == pytest.approx(live["T_max_K"], rel=1e-4)
+    assert summary["computed_nominal_quench_metrics"]["T_max_K"] == pytest.approx(live["T_max_K"], abs=0.05)
+    assert summary["computed_nominal_quench_metrics"]["tau_L_R_s"] == pytest.approx(live["tau_L_R_s"], rel=1e-3)
+    assert summary["computed_nominal_quench_metrics"]["MIITs_total_MA2_s"] == pytest.approx(
+        live["MIITs_total_MA2_s"], rel=1e-3
+    )
 
 
-def test_sparc_tfmc_published_outcome_is_localized_damage(peer):
-    """Experimental counterpoint: fusion-scale NI TFMC was not passively self-protecting."""
+def test_sparc_tfmc_published_outcome_and_solver_reproduction(peer, summary):
+    """Experimental counterpoint: fusion-scale 110 MJ NI TFMC is NOT passively self-protecting."""
     h = peer["references"]["hartwig2024_sparc_tfmc"]
     assert h["peak_field_on_conductor_T"] == pytest.approx(20.1)
     assert h["operating_temperature_K"] == 20
     assert h["magnetic_stored_energy_MJ"] == 110
     assert h["intentional_open_circuit_quench_terminal_current_kA"] == pytest.approx(31.5)
-    assert "localized thermal damage" in h["quench_outcome_text"]
-    assert "not universal" in peer["references"]["korsun2025"]["finding_text"]
+    assert "localized thermal damage" in h["quench_outcome_text"].lower()
+
+    # Verify our same ODE solver reproduces failure (> 200 K) at SPARC TFMC scale
+    tfmc_res = QuenchProtectionSolver.sparc_tfmc_benchmark().solve_quench_details(t_max=30.0)
+    assert tfmc_res["T_max_K"] > T_MAX_BOUND
+    assert summary["sparc_tfmc_fusion_scale_benchmark"]["within_200K_limit"] is False
 
 
-def test_paper_ii_operating_temperature_differs_from_sparc_tfmc(peer):
-    """Paper II screens 20 T at 4.2 K; SPARC TFMC operated at 20 K. Documented, not a failure."""
-    claims = peer["paper_II_claims_under_comparison"]
-    assert claims["operating_temperature_K"] == pytest.approx(4.2)
-    assert peer["references"]["hartwig2024_sparc_tfmc"]["operating_temperature_K"] == 20
-    assert claims["baseline_field_T"] == pytest.approx(20.0)
+def test_lacroix_nzpv_context_and_solver_nzpv_output(peer, summary):
+    """Solver computes adiabatic NZPV (slow at 4.2 K/20 T vs. Lacroix 2022 77 K high-R_int tapes)."""
+    l = peer["references"]["lacroix2022_nzpv"]
+    assert l["max_nzpv_sample_Ag2_m_per_s"] == 6
+    assert l["max_nzpv_sample_Ag2_current_A"] == 650
 
-
-def test_paper_ii_has_no_nzpv_output(peer):
-    """NZPV is a standard quench metric in the literature; the solver does not compute it."""
-    assert peer["references"]["lacroix2022_nzpv"]["max_nzpv_sample_Ag2_m_per_s"] == pytest.approx(6.0)
-    solver = QuenchProtectionSolver()
-    assert not hasattr(solver, "nzpv")
-    cols = (ROOT / "data" / "raw_simulation_data.csv").read_text().splitlines()[0].lower()
-    assert "nzpv" not in cols
+    nzpv = summary["computed_nominal_quench_metrics"]["adiabatic_nzpv_m_s"]
+    assert 0.05 < nzpv < 1.0
+    assert nzpv < l["max_nzpv_sample_Ag2_m_per_s"]

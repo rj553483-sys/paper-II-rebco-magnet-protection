@@ -1,5 +1,16 @@
 # Changelog
 
+## Coupled Electro-Thermal NI Quench ODE Remediation — 2026-12-24
+
+- **Replaced prescribed hot-spot exponential with a genuine coupled thermal-electromagnetic ODE solver** (`scipy.integrate.solve_ivp`, Radau) in `src/solver.py`:
+  - Implemented real NIST cryogenic OFHC copper electrical resistivity $\rho_{\mathrm{Cu}}(T, B)$ with Kohler magnetoresistance (Matula 1979; NIST Monograph 177) and composite volumetric heat capacity $C_{\mathrm{eff}}(T)$ for Cu / Hastelloy C-276 / REBCO-Ag (Marquardt et al. 2000) in `src/utils.py`.
+  - Derived pancake inductance $L = 11.514\text{ mH}$ (Brooks/Wheeler) and turn-to-turn radial contact resistance $R_c(\rho_{ct}) = \sum_{k=1}^{N-1} \rho_{ct}/(2\pi r_k w_t)$ directly from coil geometry so $\rho_{ct}$ actively governs $\tau_{L/R} = L/R_c$, radial bypass current $I_r(t)$, coil voltage, quench integral (MIITs), and $T_{\max}$.
+  - Computed nominal compact NI pancake ($I_{\mathrm{op}} = 250\text{ A}, B_0 = 20\text{ T}, T_0 = 4.2\text{ K}, \rho_{ct} = 15\ \mu\Omega\cdot\text{cm}^2$): $T_{\max} = 178.93\text{ K}$ ($+21.08\text{ K}$ margin below $200\text{ K}$), $\tau_{L/R} = 47.74\text{ s}$, $\mathrm{MIITs} = 0.004284\ \text{MA}^2\cdot\text{s}$, $v_{\mathrm{NZ}} = 0.1786\text{ m/s}$.
+  - Demonstrated physical threshold behavior: $\rho_{ct} = 45\ \mu\Omega\cdot\text{cm}^2$ reaches $253.44\text{ K}$ ($> 200\text{ K}$), insulated operation with $R_{\mathrm{dump}} = 50\text{ m}\Omega$ reaches $373.08\text{ K}$, and the fusion-scale SPARC TFMC open-circuit quench benchmark ($31.5\text{ kA}, 20.1\text{ T}, 20\text{ K}, 110\text{ MJ}$) reaches $316.91\text{ K}$ at $30\text{ s}$ (reproducing the localized-damage finding of Hartwig et al. 2024 / Whyte et al. 2024 / Korsun et al. 2025).
+- **Removed unused Spacetime Algebra (`sta_multivector_rotor`) code and rhetoric** across `src/utils.py`, `src/solver.py`, `src/__init__.py`, `README.md`, and `scripts/build_docs.py`.
+- **Rebuilt `scripts/generate_figures.py`** so every curve in Figures 1 and 2 is computed live from `QuenchProtectionSolver` (zero hard-coded curves), preserving byte-identical deterministic SVG generation.
+- **Expanded verification suite to 29/29 passing tests** (`tests/test_rebco.py`, `tests/test_peer_benchmarks.py`, `tests/test_shared_constants.py`, `tests/test_solver_figure_decoupling.py`), including Hahn (2011) sudden-discharge analytical validation and adiabatic MIITs energy-balance consistency.
+
 ## Peer-Reviewed Benchmark Fixtures — 2026-12-24
 
 - Added `data/peer_benchmarks.json` with published reference values transcribed from primary sources (Barth, Mondonico & Senatore 2015 irreversible tensile strain limits at 4.2 K, 19 T; Hartwig et al. 2024 SPARC TFMC; Whyte et al. 2024; Korsun et al. 2025; Hahn et al. 2011; Lacroix et al. 2022 NZPV; van der Laan et al. 2010), each with DOI/URL and source location.

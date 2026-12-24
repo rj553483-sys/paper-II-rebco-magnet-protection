@@ -259,7 +259,7 @@ def highlights_html(title, journal, items):
 # ==============================================================================
 r2 = REPO
 j2 = "Superconductor Science and Technology (IOP)"
-t2 = "A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets"
+t2 = "Coupled Electro-Thermal Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Magnets"
 
 p2_main = f"""
 <div class="journal-banner">Research Article — {j2}</div>
@@ -270,57 +270,60 @@ p2_main = f"""
 </div>
 <div class="abstract-box">
   <div class="abstract-title">Abstract</div>
-  High-field compact tokamaks operating at B<sub>0</sub> = 20 T rely on non-insulated (NI) Rare-Earth Barium Copper Oxide (REBCO) superconducting toroidal field coils to achieve passive self-protection against thermal quench. We formulate a unified Cl<sub>1,3</sub> Spacetime Algebra (STA) multivector rotor representation of Lorentz-force electromechanical strain and radial turn-to-turn current shunting (&nabla;&middot;<strong>J</strong> = 0). Evaluating REBCO critical current scaling J<sub>c</sub>(&varepsilon;<sub>ax</sub>) across the reversible strain window [&minus;0.30%, +0.35%] with nominal turn-to-turn contact resistivity &rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup> (exactly 1.5 &times; 10<sup>&minus;9</sup> &Omega;&middot;m<sup>2</sup> in SI units), we demonstrate that radial bypass currents limit peak hot-spot temperatures to T<sub>hot</sub> = 185.0 K (&lt; 200 K engineering safety ceiling) across characteristic L/R decay constants &tau;<sub>L/R</sub> &isin; [1.0, 3.0] s.
-  <div class="keywords"><strong>Keywords:</strong> REBCO High-Field Magnets; Non-Insulated Coils; Passive Quench Protection; Contact Resistivity; Spacetime Algebra; Fusion Toroidal Field Coils.</div>
+  High-field magnets operating at B<sub>0</sub> = 20 T employ non-insulated (NI) Rare-Earth Barium Copper Oxide (REBCO) superconducting pancake coils to enable passive radial current shunting during a quench. We formulate a coupled thermal-electromagnetic ODE model combining the Hahn (2011) NI equivalent circuit with NIST temperature- and field-dependent cryogenic material properties for copper, Hastelloy C-276, and REBCO. For a compact 250-turn NI pancake (L = 11.51 mH, I<sub>op</sub> = 250 A, E = 359.8 J) at nominal contact resistivity &rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup> (1.5 &times; 10<sup>&minus;9</sup> &Omega;&middot;m<sup>2</sup>), radial bypass limits adiabatic hot-spot heating to T<sub>max</sub> = 178.93 K (&tau;<sub>L/R</sub> = 47.74 s, MIITs = 0.004284 MA<sup>2</sup>&middot;s, v<sub>NZ</sub> = 0.1786 m/s), safely below the 200 K delamination ceiling, whereas raising &rho;<sub>ct</sub> to 45 &mu;&Omega;&middot;cm<sup>2</sup> (253.44 K) or removing radial bypass (373.08 K) exceeds 200 K. Applying the same solver to the 110 MJ SPARC TFMC open-circuit quench (31.5 kA, 20.1 T, 20 K) yields 316.91 K at 30 s, confirming that passive NI self-protection is scale-dependent and fails at fusion-magnet energy scales.
+  <div class="keywords"><strong>Keywords:</strong> REBCO High-Field Magnets; Non-Insulated Coils; Quench Protection; Contact Resistivity; Coupled Electro-Thermal ODE; MIITs.</div>
 </div>
 
 <h2>1. Introduction &amp; Physical Motivation</h2>
-<p>Compact high-field fusion reactors (e.g., SPARC/ARC-class tokamaks) demand toroidal magnetic fields of 12–20 T at the coil winding pack, where traditional insulated low-temperature superconductors suffer slow normal-zone propagation velocities and catastrophic localized Joule heating during quench [1,2]. Non-insulated (NI) REBCO pancake coils eliminate turn-to-turn electrical insulation, enabling current to bypass a localized normal zone radially through controlled contact resistivity &rho;<sub>ct</sub> [3,4].</p>
+<p>High-field superconducting magnets operating at 12–20 T require robust quench protection because REBCO coated conductors exhibit slow normal-zone propagation velocities (NZPV &sim; 0.1–0.5 m/s at 4.2 K) [1,6]. Non-insulated (NI) REBCO pancake coils omit turn-to-turn electrical insulation so current can bypass a localized normal zone radially through controlled contact resistivity &rho;<sub>ct</sub> [1]. However, experimental open-circuit quench tests on the 110 MJ SPARC Toroidal Field Model Coil (TFMC) demonstrated localized thermal damage at 31.5 kA [2,3,4], establishing that passive NI self-protection is strongly scale-dependent.</p>
 
 <h2>2. Governing Mathematical Formulation</h2>
-<p>Within Cl<sub>1,3</sub> Spacetime Algebra, the electromagnetic field bivector F = <strong>E</strong> + I<em>c</em><strong>B</strong> transforms under Lorentz-invariant multivector rotors R = exp(&minus;&frac12;&theta;B):</p>
-<div class="eq-block"><div class="eq-math">R(&theta;, B) = cos(&theta;/2) &minus; B sin(&theta;/2), &nbsp;&nbsp;&nbsp; &nabla;&middot;<strong>J</strong> = 0</div><div class="eq-num">(1)</div></div>
-<p>Axial electromechanical strain &varepsilon;<sub>ax</sub> modulates normalized REBCO critical current density according to the fitted power-law scaling (a = 7000.0, &varepsilon;<sub>m</sub> = +0.05%, b = 2.2) [5]:</p>
-<div class="eq-block"><div class="eq-math">J<sub>c</sub>(&varepsilon;<sub>ax</sub>) / J<sub>c0</sub> = 1 &minus; a |&varepsilon;<sub>ax</sub> &minus; &varepsilon;<sub>m</sub>|<sup>b</sup>, &nbsp;&nbsp;&nbsp; &varepsilon;<sub>ax</sub> &isin; [&minus;0.30%, +0.35%]</div><div class="eq-num">(2)</div></div>
-<p>Turn-to-turn radial shunting resistance is governed by the surface contact resistivity &rho;<sub>ct</sub>, with exact SI dimensional conversion audited in <code>src/utils.py</code>:</p>
-<div class="eq-block"><div class="eq-math">&rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup> = 15.0 &times; 10<sup>&minus;6</sup> &Omega; &times; 10<sup>&minus;4</sup> m<sup>2</sup> = 1.50 &times; 10<sup>&minus;9</sup> &Omega;&middot;m<sup>2</sup></div><div class="eq-num">(3)</div></div>
+<p>We couple the Hahn (2011) NI equivalent circuit with local radial shunting around a normal zone of length L<sub>nz</sub> and cryogenic hot-spot heat balance integrated via <code>scipy.integrate.solve_ivp</code> (Radau):</p>
+<div class="eq-block"><div class="eq-math">L dI<sub>&theta;</sub>/dt + (R<sub>ext,eff</sub>(&rho;<sub>ct</sub>) + R<sub>nz,eff</sub>(T, &rho;<sub>ct</sub>)) I<sub>&theta;</sub> = 0, &nbsp;&nbsp;&nbsp; I<sub>hs</sub> = I<sub>&theta;</sub> R<sub>bypass</sub> / (R<sub>bypass</sub> + R<sub>nz</sub>(T))</div><div class="eq-num">(1)</div></div>
+<div class="eq-block"><div class="eq-math">C<sub>eff</sub>(T) dT/dt = J<sub>hs</sub>(t)<sup>2</sup> &rho;<sub>Cu</sub>(T, B) / f<sub>Cu</sub> &minus; Q<sub>cool</sub>(T), &nbsp;&nbsp;&nbsp; MIITs = 10<sup>&minus;6</sup> &int; I<sub>hs</sub>(t)<sup>2</sup> dt</div><div class="eq-num">(2)</div></div>
+<p>Axial electromechanical strain &varepsilon;<sub>ax</sub> modulates normalized REBCO critical current density according to a phenomenological power-law screening fit (a = 7000.0, &varepsilon;<sub>m</sub> = +0.05%, b = 2.2) inside [&minus;0.30%, +0.35%], whose tensile edge lies below the lowest published irreversible tensile limit (0.45%, SuperOx at 4.2 K, 19 T) [5,7]:</p>
+<div class="eq-block"><div class="eq-math">J<sub>c</sub>(&varepsilon;<sub>ax</sub>) / J<sub>c0</sub> = 1 &minus; a |&varepsilon;<sub>ax</sub> &minus; &varepsilon;<sub>m</sub>|<sup>b</sup>, &nbsp;&nbsp;&nbsp; &rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup> = 1.50 &times; 10<sup>&minus;9</sup> &Omega;&middot;m<sup>2</sup></div><div class="eq-num">(3)</div></div>
 
-<h2>3. Verified Benchmark Parameters &amp; Figures</h2>
+<h2>3. Computed Benchmark Results &amp; Figures</h2>
 <table>
-  <thead><tr><th>Parameter</th><th>Symbol</th><th>Verified Value</th><th>SI / Engineering Units</th><th>Status</th></tr></thead>
+  <thead><tr><th>Case / Parameter</th><th>Computed Value</th><th>Units</th><th>Status vs. 200 K Limit</th></tr></thead>
   <tbody>
-    <tr><td>Baseline Magnetic Field</td><td>B<sub>0</sub></td><td>20.0</td><td>T (at 4.2 K)</td><td>Nominal</td></tr>
-    <tr><td>Turn-to-Turn Contact Resistivity</td><td>&rho;<sub>ct</sub></td><td>15.0 / 1.5 &times; 10<sup>&minus;9</sup></td><td>&mu;&Omega;&middot;cm<sup>2</sup> / &Omega;&middot;m<sup>2</sup></td><td>SI Audited</td></tr>
-    <tr><td>Characteristic Decay Constant</td><td>&tau;<sub>L/R</sub></td><td>2.14 (range 1.0–3.0)</td><td>s</td><td>Verified</td></tr>
-    <tr><td>Peak Quench Hot-Spot Temp</td><td>T<sub>max</sub></td><td>185.0 (&le; 200.0 limit)</td><td>K</td><td>PASSED</td></tr>
-    <tr><td>Reversible Axial Strain Window</td><td>[&varepsilon;<sub>min</sub>, &varepsilon;<sub>max</sub>]</td><td>[&minus;0.30, +0.35]</td><td>%</td><td>PASSED</td></tr>
+    <tr><td>Nominal Compact NI (&rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup>) — &tau;<sub>L/R</sub></td><td>47.74</td><td>s</td><td>Derived from L/R<sub>c</sub></td></tr>
+    <tr><td>Nominal Compact NI — Peak Hot-Spot Temp T<sub>max</sub></td><td>178.93</td><td>K</td><td>SAFE (+21.08 K margin)</td></tr>
+    <tr><td>Nominal Compact NI — MIITs / NZPV</td><td>0.004284 / 0.1786</td><td>MA<sup>2</sup>&middot;s / m&middot;s<sup>&minus;1</sup></td><td>Below 0.004686 MA<sup>2</sup>&middot;s</td></tr>
+    <tr><td>High Contact Resistivity (&rho;<sub>ct</sub> = 45.0 &mu;&Omega;&middot;cm<sup>2</sup>)</td><td>253.44</td><td>K</td><td>EXCEEDS 200 K</td></tr>
+    <tr><td>Insulated Coil (R<sub>dump</sub> = 50 m&Omega;, &tau; = 0.23 s)</td><td>373.08</td><td>K</td><td>EXCEEDS 200 K</td></tr>
+    <tr><td>SPARC TFMC Scale (31.5 kA, 20.1 T, 20 K, 110 MJ)</td><td>316.91 (at 30 s)</td><td>K</td><td>EXCEEDS 200 K [2,3]</td></tr>
+    <tr><td>Reversible Axial Strain Window</td><td>[&minus;0.30, +0.35]</td><td>%</td><td>&lt; 0.45% tensile [5]</td></tr>
   </tbody>
 </table>
 
 <div class="fig-box">
   {img_tag(r2, "figure1_300dpi.png")}
-  <div class="fig-caption"><strong>Figure 1.</strong> (a) Normalized REBCO critical current density J<sub>c</sub>(&varepsilon;<sub>ax</sub>)/J<sub>c0</sub> across axial strain showing the reversible operating window [&minus;0.30%, +0.35%] and irreversible delamination/fracture bounds. (b) Passive radial shunting thermal trajectories at &rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup> (1.5 &times; 10<sup>&minus;9</sup> &Omega;&middot;m<sup>2</sup>) remaining below the 200 K ceiling.</div>
+  <div class="fig-caption"><strong>Figure 1.</strong> (a) Normalized REBCO critical current density J<sub>c</sub>(&varepsilon;<sub>ax</sub>)/J<sub>c0</sub> across axial strain compared with Barth et al. (2015) irreversible tensile limits (0.45–0.72%). (b) Coupled ODE quench thermal trajectories at &rho;<sub>ct</sub> = 5, 15, and 45 &mu;&Omega;&middot;cm<sup>2</sup> (I<sub>op</sub> = 250 A, B<sub>0</sub> = 20 T, 4.2 K).</div>
 </div>
 
 <div class="fig-box">
   {img_tag(r2, "figure2_300dpi.png")}
-  <div class="fig-caption"><strong>Figure 2.</strong> Parametric design space mapping peak quench hot-spot temperature versus turn-to-turn contact resistivity &rho;<sub>ct</sub> (5–45 &mu;&Omega;&middot;cm<sup>2</sup>) across &tau;<sub>L/R</sub> = 1.0, 2.0, and 3.0 s.</div>
+  <div class="fig-caption"><strong>Figure 2.</strong> Coupled-ODE parametric design space mapping computed peak hot-spot temperature T<sub>max</sub> versus turn-to-turn contact resistivity &rho;<sub>ct</sub> (5–45 &mu;&Omega;&middot;cm<sup>2</sup>) across I<sub>op</sub> = 220, 250, and 280 A.</div>
 </div>
 
 <h2>4. Physical Discussion &amp; Limitations</h2>
-<p><strong>Contact Resistivity Trade-off:</strong> Lower &rho;<sub>ct</sub> accelerates radial current redistribution and reduces hot-spot heating, but increases charging delay (&tau;<sub>L/R</sub> &prop; L/R<sub>c</sub>) and transient screening-current stresses during plasma disruptions (coupled to Phase 5 in the Cross-Domain Suite). The nominal 15 &mu;&Omega;&middot;cm<sup>2</sup> (1.5 &times; 10<sup>&minus;9</sup> &Omega;&middot;m<sup>2</sup>) point balances passive thermal safety (185 K &lt; 200 K) against acceptable ramp times.</p>
-<p><strong>Limitations:</strong> The lumped radial-shunting network assumes uniform interfacial contact pressure across pancake turns. In full-scale coils, Lorentz hoop expansion can locally unload turn-to-turn pressure, raising &rho;<sub>ct</sub>; future coupled 3D thermo-mechanical finite-element analyses will resolve pressure-dependent contact resistance.</p>
+<p><strong>Contact Resistivity Trade-off:</strong> Lower &rho;<sub>ct</sub> strengthens local radial current shunting and lowers T<sub>max</sub> (121.66 K at 5 &mu;&Omega;&middot;cm<sup>2</sup> vs. 178.93 K at 15 &mu;&Omega;&middot;cm<sup>2</sup> and 253.44 K at 45 &mu;&Omega;&middot;cm<sup>2</sup>), while lengthening the global inductive charging delay &tau;<sub>L/R</sub> = L/R<sub>c</sub> (143.2 s vs. 47.7 s vs. 15.9 s).</p>
+<p><strong>Scale Dependence &amp; Limitations:</strong> This 0D/1D lumped model assumes uniform turn-to-turn contact pressure and adiabatic hot-spot heating. At fusion-magnet stored energies (110 MJ SPARC TFMC), slow open-circuit decay and non-uniform energy deposition drive local hot-spot temperatures well past 200 K, necessitating active quench protection or 3D thermo-mechanical FEM design [2,3,4].</p>
 
 <h2>5. Conclusions</h2>
-<p>Non-insulated REBCO coils engineered at &rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup> (1.5 &times; 10<sup>&minus;9</sup> &Omega;&middot;m<sup>2</sup>) maintain passive quench hot-spot temperatures below 200 K (185 K nominal) while preserving reversible electromechanical operation inside [&minus;0.30%, +0.35%] axial strain. All scaling laws and SI conversions pass automated verification (3/3 <code>pytest</code>).</p>
+<p>Replacing prescribed thermal curves with a coupled Hahn (2011) NI equivalent-circuit and NIST cryogenic heat-balance ODE demonstrates that compact NI REBCO pancakes at &rho;<sub>ct</sub> = 15.0 &mu;&Omega;&middot;cm<sup>2</sup> stay safely below 200 K (T<sub>max</sub> = 178.93 K), while higher contact resistivity, insulated operation, and 110 MJ fusion-scale coils exceed the thermal delamination ceiling. All models and peer benchmarks pass automated verification (29/29 <code>pytest</code>).</p>
 
 <h2>References</h2>
 <ol class="refs">
   <li>Hahn, S., et al. (2011). HTS pancake coils without turn-to-turn insulation. <em>IEEE Trans. Appl. Supercond.</em>, 21(3), 1592–1595. doi:10.1109/TASC.2010.2093492</li>
   <li>Hartwig, Z. S., et al. (2024). The SPARC toroidal field model coil programme. <em>IEEE Trans. Appl. Supercond.</em>, 34(2), 0600316. doi:10.1109/TASC.2023.3332613</li>
-  <li>van der Laan, D. C., et al. (2010). Effect of strain, magnetic field and field angle on the critical current density of YBa<sub>2</sub>Cu<sub>3</sub>O<sub>7&minus;&delta;</sub> coated conductors. <em>Supercond. Sci. Technol.</em>, 23(7), 072001. doi:10.1088/0953-2048/23/7/072001</li>
-  <li>Hestenes, D. (2003). Spacetime physics with geometric algebra. <em>Am. J. Phys.</em>, 71(7), 691–714. doi:10.1119/1.1571836</li>
+  <li>Whyte, D. G., et al. (2024). Experimental assessment and model validation of the SPARC toroidal field model coil. <em>IEEE Trans. Appl. Supercond.</em>, 34(2). doi:10.1109/TASC.2023.3332823</li>
+  <li>Korsun, D., Riva, N., Hartwig, Z., &amp; Golfinopoulos, T. (2025). Simplified multiphysics models for open-circuit quench in non-insulated and metal-insulated superconducting magnets. <em>IEEE Trans. Appl. Supercond.</em> doi:10.1109/TASC.2025.3540989</li>
   <li>Barth, C., Mondonico, G., &amp; Senatore, C. (2015). Electro-mechanical properties of REBCO coated conductors from various industrial manufacturers at 77 K, self-field and 4.2 K, 19 T. <em>Supercond. Sci. Technol.</em>, 28(4), 045011. doi:10.1088/0953-2048/28/4/045011</li>
+  <li>Lacroix, C., et al. (2022). Normal zone propagation in various REBCO tape architectures. <em>Supercond. Sci. Technol.</em>, 35, 055009. doi:10.1088/1361-6668/ac56ff</li>
+  <li>van der Laan, D. C., et al. (2010). Effect of strain, magnetic field and field angle on the critical current density of YBa<sub>2</sub>Cu<sub>3</sub>O<sub>7&minus;&delta;</sub> coated conductors. <em>Supercond. Sci. Technol.</em>, 23(7), 072001. doi:10.1088/0953-2048/23/7/072001</li>
 </ol>
 """
 
@@ -329,23 +332,23 @@ p2_supp = f"""
 <h1 class="paper-title" style="font-size:14pt;">Supplementary Information: {t2}</h1>
 <div class="author-block"><span class="author-name">Jacob James Rasmussen</span> (ORCID: 0009-0009-7084-6523)</div>
 <h2>S1. SI Unit Audit for Turn-to-Turn Contact Resistivity</h2>
-<p>In superconducting magnet literature, turn-to-turn contact resistivity &rho;<sub>ct</sub> is commonly reported in &mu;&Omega;&middot;cm<sup>2</sup>. Converting to SI (&Omega;&middot;m<sup>2</sup>) requires multiplying by 10<sup>&minus;6</sup> &Omega;/&mu;&Omega; &times; 10<sup>&minus;4</sup> m<sup>2</sup>/cm<sup>2</sup> = 10<sup>&minus;10</sup>, giving <code>RHO_CT_SI = 1.5e-9 Ohm*m^2</code> for 15.0 &mu;&Omega;&middot;cm<sup>2</sup>. This conversion is verified in <code>src/utils.py</code> and asserted in <code>tests/test_rebco.py</code> (3/3 passing).</p>
+<p>In superconducting magnet literature, turn-to-turn contact resistivity &rho;<sub>ct</sub> is commonly reported in &mu;&Omega;&middot;cm<sup>2</sup>. Converting to SI (&Omega;&middot;m<sup>2</sup>) requires multiplying by 10<sup>&minus;6</sup> &Omega;/&mu;&Omega; &times; 10<sup>&minus;4</sup> m<sup>2</sup>/cm<sup>2</sup> = 10<sup>&minus;10</sup>, giving <code>RHO_CT_SI = 1.5e-9 Ohm*m^2</code> for 15.0 &mu;&Omega;&middot;cm<sup>2</sup>. This conversion is verified in <code>src/utils.py</code> and asserted in <code>tests/test_rebco.py</code> and <code>tests/test_shared_constants.py</code>.</p>
 <h2>S2. Reproduction Commands</h2>
-<p>Run <code>pytest -v</code> to validate rotor normalization, strain-window bounds, and SI resistivity constants, and <code>python3 scripts/generate_figures.py</code> to regenerate all 300-DPI PNG and vector SVG figures.</p>
+<p>Run <code>python -m pytest -v</code> (29/29 tests) to validate NIST cryogenic properties, Hahn (2011) sudden discharge, MIITs energy-balance consistency, strain-window bounds, and peer benchmarks, and <code>python scripts/generate_figures.py</code> to regenerate deterministic 300-DPI PNG and vector SVG figures.</p>
 """
 
 render_pdf(r2, "Main_Manuscript.pdf", "Paper II: REBCO Magnet Protection", j2, p2_main)
 render_pdf(r2, "Supplementary_Information.pdf", "Paper II: Supplementary Information", j2, p2_supp)
 render_pdf(r2, "Highlights.pdf", "Paper II: Highlights", j2, highlights_html(t2, j2, [
-    "Formulates Cl_{1,3} Spacetime Algebra multivector rotors for Lorentz-force electromechanical coupling in 20 T REBCO magnets.",
-    "Audits turn-to-turn contact resistivity SI conversion: 15.0 uOhm*cm^2 = 1.5e-9 Ohm*m^2.",
-    "Demonstrates passive radial shunting holds peak quench hot-spot temperatures to 185.0 K (< 200 K limit) across tau = 1.0–3.0 s.",
-    "Maps reversible axial strain window [-0.30%, +0.35%] using power-law Jc(epsilon) scaling (a=7000, eps_m=+0.05%, b=2.2)."
+    "Couples Hahn (2011) NI equivalent-circuit dynamics with NIST cryogenic copper/Hastelloy/REBCO heat-balance ODEs.",
+    "Audits turn-to-turn contact resistivity SI conversion: 15.0 uOhm*cm^2 = 1.5e-9 Ohm*m^2, actively governing R_c and tau_L/R.",
+    "Demonstrates compact NI pancake safety (T_max = 178.93 K < 200 K) vs. fusion-scale SPARC TFMC failure (316.91 K at 30 s).",
+    "Computes MIITs (0.004284 MA^2*s), adiabatic NZPV (0.1786 m/s), and reversible strain bounds against Barth et al. (2015)."
 ]))
 render_pdf(r2, "Cover_Letter.pdf", "Paper II: Cover Letter", j2, cover_letter_html(t2, j2, r2, [
-    "Introduces a compact Spacetime Algebra rotor framework for non-insulated REBCO quench shunting.",
-    "Provides SI-audited parametric design maps for contact resistivity (15 uOhm*cm^2 = 1.5e-9 Ohm*m^2) keeping T_max <= 200 K.",
-    "Includes fully reproducible Python code, automated pytest verification (3/3), and vector figures."
+    "Introduces a reproducible coupled electro-thermal ODE solver for non-insulated REBCO quench shunting using NIST cryogenic properties.",
+    "Quantifies the contact-resistivity trade-off (5–45 uOhm*cm^2) and scale-dependent failure at 110 MJ SPARC TFMC energy scales.",
+    "Includes fully reproducible Python code, automated pytest verification (29/29), and deterministic ODE-driven vector figures."
 ]))
 
 print(f"Built {REPO} PDF deliverables in {REPO_ROOT / 'docs'}")

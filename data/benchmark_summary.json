@@ -1,25 +1,90 @@
 {
-  "manuscript_title": "A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets",
+  "manuscript_title": "Coupled Electro-Thermal Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Magnets",
   "target_journal": "Superconductor Science and Technology (SuST)",
   "author": "Jacob James Rasmussen",
   "orcid": "0009-0009-7084-6523",
-  "mathematical_framework": "Cl_{1,3} Spacetime Algebra Multivector Rotors",
+  "mathematical_framework": "Coupled Hahn (2011) NI Equivalent-Circuit and Cryogenic Heat-Balance ODE (scipy.integrate.solve_ivp)",
   "turn_to_turn_contact_resistivity_uOhm_cm2": 15.0,
+  "turn_to_turn_contact_resistivity_Ohm_m2": 1.5e-09,
   "peak_hotspot_temperature_limit_K": 200.0,
-  "circuit_decay_time_constant_tau_s": [
-    1.0,
-    3.0
-  ],
+  "magnetic_field_baseline_T": 20.0,
+  "operating_temperature_K": 4.2,
+  "operating_current_A": 250.0,
+  "coil_geometry": {
+    "N_turns": 250,
+    "inner_radius_m": 0.05,
+    "tape_width_m": 0.004,
+    "tape_thickness_m": 0.0001,
+    "L_pancake_H": 0.011514,
+    "R_radial_Ohm": 0.0002412,
+    "stored_energy_J": 359.819
+  },
+  "computed_nominal_quench_metrics": {
+    "tau_L_R_s": 47.7376,
+    "T_max_K": 178.925,
+    "safety_margin_K": 21.075,
+    "within_200K_limit": true,
+    "MIITs_total_MA2_s": 0.004284,
+    "MIITs_limit_200K_MA2_s": 0.004686,
+    "V_peak_V": 0.0603,
+    "max_shunting_fraction": 0.96926,
+    "adiabatic_nzpv_m_s": 0.1786
+  },
+  "rho_ct_sensitivity": {
+    "5.0_uOhm_cm2": {
+      "R_radial_Ohm": 8.04e-05,
+      "tau_L_R_s": 143.2129,
+      "T_max_K": 121.662,
+      "MIITs_MA2_s": 0.002932,
+      "V_peak_V": 0.0201,
+      "max_shunting_fraction": 0.98206,
+      "within_200K_limit": true
+    },
+    "15.0_uOhm_cm2": {
+      "R_radial_Ohm": 0.0002412,
+      "tau_L_R_s": 47.7376,
+      "T_max_K": 178.925,
+      "MIITs_MA2_s": 0.004284,
+      "V_peak_V": 0.0603,
+      "max_shunting_fraction": 0.96926,
+      "within_200K_limit": true
+    },
+    "45.0_uOhm_cm2": {
+      "R_radial_Ohm": 0.00072359,
+      "tau_L_R_s": 15.9125,
+      "T_max_K": 253.444,
+      "MIITs_MA2_s": 0.00556,
+      "V_peak_V": 0.1809,
+      "max_shunting_fraction": 0.94182,
+      "within_200K_limit": false
+    }
+  },
+  "insulated_coil_comparison": {
+    "R_dump_Ohm": 0.05,
+    "V_peak_V": 12.5,
+    "tau_L_R_s": 0.2303,
+    "T_max_K": 373.08,
+    "MIITs_MA2_s": 0.007044,
+    "within_200K_limit": false
+  },
+  "sparc_tfmc_fusion_scale_benchmark": {
+    "reference": "Hartwig et al. (2024), IEEE TAS 34(2), 0600316; Whyte et al. (2024), IEEE TAS 34(2)",
+    "I_op_A": 31500.0,
+    "B_0_T": 20.1,
+    "T_0_K": 20.0,
+    "stored_energy_MJ": 110.0,
+    "T_max_at_30s_K": 316.91,
+    "within_200K_limit": false,
+    "physical_verdict": "Exceeds 200 K delamination ceiling in open-circuit quench; passive NI self-protection is scale-dependent and fails at 110 MJ fusion scale."
+  },
   "reversible_strain_window_percent": [
     -0.3,
     0.35
   ],
-  "magnetic_field_baseline_T": 20.0,
-  "operating_temperature_K": 4.2,
-  "divergence_condition": "\\nabla \\cdot \\mathbf{J} = 0",
   "strain_scaling_fitted_parameters": {
     "a": 7000.0,
     "eps_m": 0.0005,
-    "b": 2.2
+    "b": 2.2,
+    "status": "phenomenological screening fit; tensile bound (+0.35%) verified below Barth et al. (2015) 0.45% minimum irreversible limit at 4.2 K, 19 T"
   }
 }

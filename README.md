@@ -1,7 +1,7 @@
-# Paper II — A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets
+# Paper II — Coupled Electro-Thermal Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Magnets
 
 ![Target Journal](https://img.shields.io/badge/Target%20Journal-Supercond.%20Sci.%20Technol.-1d4ed8)
-![Tests](https://img.shields.io/badge/pytest-22%2F22%20passing-0f766e)
+![Tests](https://img.shields.io/badge/pytest-29%2F29%20passing-0f766e)
 ![Field](https://img.shields.io/badge/Baseline%20Field-20%20T%20%40%204.2%20K-0f172a)
 ![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
 [![CI](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml)
@@ -10,65 +10,78 @@
 **Affiliation:** Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)
 
 > [!NOTE]
-> **Scope & Status:** Tier 2 — Coupled 0D/1D Screening Module (Paper II, NI REBCO quench protection). **Validity boundary:** Reduced-order 0D/1D electro-thermal and strain-scaling screening of non-insulated REBCO coils. It is **not** a 3D electromagnetic/thermal FEM quench simulation and makes no claim of experimental validation.
+> **Scope & Status:** Tier 2 — Coupled 0D/1D Electro-Thermal Screening Module (Paper II, NI REBCO quench protection). **Validity boundary:** Lumped equivalent-circuit (Hahn et al. 2011) and adiabatic/cooled hot-spot ODE screening with NIST cryogenic material properties. It is **not** a 3D electromagnetic/thermal FEM quench simulation and makes no claim of experimental validation.
+> **Scale dependence:** Passive NI self-protection is **scale-dependent**. While compact coils ($E < 4\text{ kJ}$, e.g. this baseline $359.8\text{ J}$ pancake) remain below $200\text{ K}$ via radial shunting at $\rho_{ct} = 15\ \mu\Omega\cdot\text{cm}^2$, fusion-scale NI coils such as the $110\text{ MJ}$ SPARC TFMC exceed the $200\text{ K}$ ceiling in open-circuit quench and are **not** passively self-protecting (Hartwig et al. 2024; Whyte et al. 2024; Korsun et al. 2025).
 > **Licensing:** source code, tests and build scripts are released under the **MIT License** (`LICENSE`); manuscript prose, tables and figures are licensed under **CC BY 4.0** unless stated otherwise.
 > **Shared constants:** solver parameters are checked against `data/shared_physical_constants.json` (schema v2.1.0) by `src/constants_loader.py` and `tests/test_shared_constants.py`; the implemented ARC-class design point `a = 1.10 m` is recorded separately from the published ARC minor radius `a = 1.13 m` (Sorbom et al. 2015).
+
 ---
 
 ## Executive Summary
-This repository implements the $Cl_{1,3}$ Spacetime Algebra (STA) multivector rotor framework, REBCO axial strain-scaling law, and passive radial-shunting quench thermal model for **20 T non-insulated (NI) REBCO toroidal field fusion magnets** (**Paper II**). At nominal turn-to-turn contact resistivity $\rho_{ct} = 15.0\ \mu\Omega\cdot\text{cm}^2 = 1.5\times 10^{-9}\ \Omega\cdot\text{m}^2$, passive radial bypass limits peak quench hot-spot temperatures to **$185.0\text{ K} < 200\text{ K}$** across $\tau_{L/R} \in [1.0, 3.0]\text{ s}$.
+This repository implements a **coupled thermal-electromagnetic ODE quench solver** (`scipy.integrate.solve_ivp`) for **20 T non-insulated (NI) REBCO pancake coils** (**Paper II**), combining:
+1. **Hahn (2011) NI equivalent-circuit dynamics** with geometry-derived Brooks/Wheeler pancake inductance $L$ and turn-to-turn radial contact resistance $R_c(\rho_{ct}) = \sum_{k=1}^{N-1} \rho_{ct}/(2\pi r_k w_t)$, giving $\tau_{L/R} = L/R_c$.
+2. **Local turn-to-turn radial current shunting** around a normal zone ($R_{\mathrm{bypass}}(\rho_{ct}) = 2\rho_{ct}/(w_t L_{\mathrm{shunt}})$), explicitly coupling $\rho_{ct}$ to hot-spot current $I_{\mathrm{hs}}(t)$ and radial bypass current $I_r(t)$.
+3. **Cryogenic hot-spot heat balance** using NIST temperature- and field-dependent OFHC copper resistivity $\rho_{\mathrm{Cu}}(T, B)$ (Matula 1979; NIST Monograph 177 Kohler magnetoresistance) and composite volumetric heat capacity $C_{\mathrm{eff}}(T)$ (Cu / Hastelloy C-276 / REBCO-Ag, Marquardt et al. 2000).
+4. **REBCO axial strain-scaling window** $[-0.30\%, +0.35\%]$, verified below the lowest published irreversible tensile strain limit at $4.2\text{ K}, 19\text{ T}$ ($0.45\%$, SuperOx; Barth et al. 2015).
 
 ## Governing Equations
-$$R(\theta, B) = \cos\left(\frac{\theta}{2}\right) - B\sin\left(\frac{\theta}{2}\right), \qquad \nabla\cdot\mathbf{J} = 0$$
-$$\frac{J_c(\varepsilon_{\text{ax}})}{J_{c0}} = 1 - a\left|\varepsilon_{\text{ax}} - \varepsilon_m\right|^b \quad (a=7000,\ \varepsilon_m=+0.05\%,\ b=2.2)$$
+$$L\frac{dI_\theta}{dt} + \bigl(R_{\mathrm{ext,eff}}(\rho_{ct}) + R_{\mathrm{nz,eff}}(T, \rho_{ct})\bigr) I_\theta = 0, \qquad I_{\mathrm{hs}} = I_\theta \frac{R_{\mathrm{bypass}}(\rho_{ct})}{R_{\mathrm{bypass}}(\rho_{ct}) + R_{\mathrm{nz}}(T)}$$
+$$C_{\mathrm{eff}}(T)\frac{dT}{dt} = \frac{J_{\mathrm{hs}}(t)^2 \, \rho_{\mathrm{Cu}}(T, B)}{f_{\mathrm{Cu}}} - Q_{\mathrm{cool}}(T), \qquad \mathrm{MIITs} = 10^{-6}\int_0^t I_{\mathrm{hs}}(t')^2\,dt'$$
+$$v_{\mathrm{NZ}} = \frac{J_{\mathrm{op}}}{C_{\mathrm{eff}}(T_s)}\sqrt{\frac{L_0 T_s}{T_s - T_0}}, \qquad \frac{J_c(\varepsilon_{\text{ax}})}{J_{c0}} = 1 - a\left|\varepsilon_{\text{ax}} - \varepsilon_m\right|^b$$
 $$\rho_{ct} = 15.0\ \mu\Omega\cdot\text{cm}^2 = 15.0\times 10^{-6}\ \Omega \times 10^{-4}\text{ m}^2 = 1.50\times 10^{-9}\ \Omega\cdot\text{m}^2$$
 
-## Verified Benchmark Table (`data/benchmark_summary.json`)
-| Parameter | Symbol | Verified Value | Units | Audit Status |
-|---|---|---:|---|---|
-| Baseline Toroidal Field | $B_0$ | 20.0 | T (at 4.2 K) | Verified |
-| Turn-to-Turn Contact Resistivity | $\rho_{ct}$ | $15.0$ / $1.5\times 10^{-9}$ | $\mu\Omega\cdot\text{cm}^2$ / $\Omega\cdot\text{m}^2$ | SI Audited |
-| Circuit Decay Time Constant | $\tau_{L/R}$ | 2.14 (1.0–3.0) | s | Verified |
-| Peak Quench Hot-Spot Temp | $T_{\max}$ | 185.0 ($\le 200$ limit) | K | PASSED |
-| Reversible Axial Strain Window | $[\varepsilon_{\min}, \varepsilon_{\max}]$ | $[-0.30, +0.35]$ | % | PASSED |
+## Computed Benchmark Table (`data/benchmark_summary.json`)
+Compact NI pancake baseline: $N = 250$ turns, $r_i = 0.05\text{ m}$, $4\text{ mm} \times 100\ \mu\text{m}$ tape, $I_{\mathrm{op}} = 250\text{ A}$, $B_0 = 20.0\text{ T}$, $T_0 = 4.2\text{ K}$, $L = 11.514\text{ mH}$ ($E = 359.8\text{ J}$).
+
+| Case / Parameter | Computed Value | Units | vs. 200 K Limit / Notes |
+|---|---:|---|---|
+| Nominal NI ($\rho_{ct} = 15.0\ \mu\Omega\cdot\text{cm}^2$) — $R_c$ / $\tau_{L/R}$ | $0.2412$ / $47.74$ | $\text{m}\Omega$ / s | Geometry-derived from $\rho_{ct}$ |
+| Nominal NI — Peak Hot-Spot Temp $T_{\max}$ | **178.93** | K | **SAFE** ($+21.08\text{ K}$ margin) |
+| Nominal NI — Quench Integral $\mathrm{MIITs}$ | $0.004284$ | $\text{MA}^2\cdot\text{s}$ | Below $0.004686\ \text{MA}^2\cdot\text{s}$ (200 K limit) |
+| Nominal NI — Peak Coil Voltage $V_{\mathrm{peak}}$ | $0.0603$ | V | Peak radial shunting $96.93\%$ |
+| Nominal NI — Adiabatic NZPV $v_{\mathrm{NZ}}$ | $0.1786$ | m/s | Slow HTS propagation at 4.2 K / 20 T |
+| Low Contact Resistivity ($\rho_{ct} = 5.0\ \mu\Omega\cdot\text{cm}^2$) | $T_{\max} = 121.66$ | K | **SAFE** ($\tau = 143.21\text{ s}$) |
+| High Contact Resistivity ($\rho_{ct} = 45.0\ \mu\Omega\cdot\text{cm}^2$) | $T_{\max} = 253.44$ | K | **EXCEEDS 200 K** ($\tau = 15.91\text{ s}$) |
+| Insulated Coil ($R_{\mathrm{dump}} = 50\text{ m}\Omega$, $\tau = 0.23\text{ s}$) | $T_{\max} = 373.08$ | K | **EXCEEDS 200 K** ($V_{\mathrm{peak}} = 12.5\text{ V}$) |
+| SPARC TFMC Benchmark ($31.5\text{ kA}, 20.1\text{ T}, 20\text{ K}, 110\text{ MJ}$) | $T_{\max}(30\text{ s}) = 316.91$ | K | **EXCEEDS 200 K** (matches Hartwig 2024) |
+| Reversible Axial Strain Window | $[-0.30, +0.35]$ | % | Tensile edge $< 0.45\%$ (Barth 2015) |
 
 ## Publication Figures
-![Figure 1: REBCO Strain Window and Passive Quench Dynamics](figures/figure1_vector.svg)
+![Figure 1: REBCO Strain Window and Coupled NI Quench ODE](figures/figure1_vector.svg)
 ![Figure 2: Parametric Contact Resistivity Design Space](figures/figure2_vector.svg)
 
 ## Reproduction & Verification
 ```bash
 pip install -r requirements.txt
 pip install -e . --no-deps           # editable install of the src/ package (pyproject.toml)
-python -m src.constants_loader        # shared-constants schema + solver-parameter consistency report
-python -m pytest -v                             # 22/22 automated unit tests
-python3 src/solver.py                 # Run solver & benchmark export
-python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
-pip install weasyprint                # PDF build dependency
-python3 scripts/build_docs.py         # Rebuild journal-grade docs/*.pdf deliverables
+python -m src.constants_loader       # shared-constants schema + solver-parameter consistency report
+python -m pytest -v                  # 29/29 automated unit & peer-benchmark tests
+python -m src.solver                 # Run coupled ODE solver & export data/ CSV/JSON
+python scripts/generate_figures.py   # Regenerate deterministic 300-DPI PNG & vector SVG figures
+pip install weasyprint               # PDF build dependency
+python scripts/build_docs.py         # Rebuild journal-grade docs/*.pdf deliverables
 ```
 
 ## Artifact Inventory
-- `data/shared_physical_constants.json` — Shared physical constants, unit conversions, and constitutive closures (schema v2.1.0), mirrored byte-identically across `fusion-cross-domain-simulation-suite`, `paper-I`–`paper-IV`, and `tokamak-fusion-architecture-001` (Pass 4, 2026-12-24).
-- `src/utils.py`, `src/solver.py` — STA rotor, REBCO strain scaling, and quench shunting solver
-- `scripts/build_docs.py` — WeasyPrint builder for the `docs/*.pdf` deliverables
-- `scripts/generate_figures.py` — Publication figure generator
-- `tests/test_rebco.py` — Automated SI-unit & strain-window test suite
-- `figures/figure{1,2}_vector.svg` — Publication-grade vector figures (300-DPI PNGs via `scripts/generate_figures.py`)
-- `data/peer_benchmarks.json`, `tests/test_peer_benchmarks.py` — Verified peer-reviewed reference values (Barth et al. 2015 strain limits; SPARC TFMC Hartwig et al. 2024 / Whyte et al. 2024; Korsun et al. 2025; Hahn et al. 2011; Lacroix et al. 2022 NZPV; van der Laan et al. 2010) and audit tests comparing the solver against them, including documented discrepancies.
-- `docs/` — `Main_Manuscript.pdf`, `Supplementary_Information.pdf`, `Highlights.pdf`, `Cover_Letter.pdf` (generated locally via `scripts/build_docs.py`; not tracked in git)
-
-> **Binary artifacts:** The repository tracks the vector SVG figures. The 300-DPI PNG figures and the `docs/*.pdf` deliverables are generated locally with the commands above (`scripts/build_docs.py` embeds the committed SVG figures) and are included in the accompanying release archive.
-
-- `pyproject.toml` — packaging metadata (setuptools, Python >= 3.10, CI baseline 3.12) enabling `pip install -e .`
-- `src/constants_loader.py`, `tests/test_shared_constants.py` — shared-constants schema and solver-parameter consistency checks
-- `.gitignore` — ignores caches, virtual environments, and locally generated `docs/*.pdf` and `figures/*_300dpi.png`
+- `data/shared_physical_constants.json` — Shared physical constants, unit conversions, and constitutive closures (schema v2.1.0), mirrored byte-identically across all six fusion repositories.
+- `src/utils.py`, `src/solver.py` — NIST cryogenic Cu/Hastelloy/REBCO properties, Wheeler pancake inductance, radial resistance $R_c(\rho_{ct})$, adiabatic NZPV/MIITs, and coupled Hahn (2011) NI quench ODE solver.
+- `scripts/build_docs.py` — WeasyPrint builder for the `docs/*.pdf` deliverables.
+- `scripts/generate_figures.py` — Single deterministic publication figure generator (all curves computed live from `QuenchProtectionSolver`).
+- `tests/test_rebco.py` — Automated SI-unit, NIST property, Hahn sudden-discharge, MIITs energy-balance, and strain-window test suite.
+- `tests/test_peer_benchmarks.py`, `data/peer_benchmarks.json` — Verified peer-reviewed reference values (Barth et al. 2015; Hartwig et al. 2024; Whyte et al. 2024; Korsun et al. 2025; Hahn et al. 2011; Lacroix et al. 2022; van der Laan et al. 2010; LaBombard 2024) and solver verification tests.
+- `tests/test_solver_figure_decoupling.py` — Ensures `src/solver.py` never overwrites committed `figures/*.svg`.
+- `figures/figure{1,2}_vector.svg` — Deterministic vector figures (300-DPI PNGs via `scripts/generate_figures.py`).
+- `docs/` — `Main_Manuscript.pdf`, `Supplementary_Information.pdf`, `Highlights.pdf`, `Cover_Letter.pdf` (generated locally via `scripts/build_docs.py`; not tracked in git).
 
 ## Key References
-- Hahn et al. (2011), *IEEE Trans. Appl. Supercond.* 21(3), 1592–1595 — doi:10.1109/TASC.2010.2093492
-- Hartwig et al. (2024), *IEEE Trans. Appl. Supercond.* 34(2), 0600316 — doi:10.1109/TASC.2023.3332613
-- van der Laan et al. (2010), *Supercond. Sci. Technol.* 23(7), 072001 — doi:10.1088/0953-2048/23/7/072001
-- Barth et al. (2015), *Supercond. Sci. Technol.* 28(4), 045011 — doi:10.1088/0953-2048/28/4/045011
+- Hahn, S., Park, D. K., Bascunan, J., & Iwasa, Y. (2011), *IEEE Trans. Appl. Supercond.* 21(3), 1592–1595 — doi:10.1109/TASC.2010.2093492
+- Hartwig, Z. S., et al. (2024), *IEEE Trans. Appl. Supercond.* 34(2), 0600316 — doi:10.1109/TASC.2023.3332613
+- Whyte, D. G., et al. (2024), *IEEE Trans. Appl. Supercond.* 34(2) — doi:10.1109/TASC.2023.3332823
+- Korsun, D., Riva, N., Hartwig, Z., & Golfinopoulos, T. (2025), *IEEE Trans. Appl. Supercond.* — doi:10.1109/TASC.2025.3540989
+- Barth, C., Mondonico, G., & Senatore, C. (2015), *Supercond. Sci. Technol.* 28(4), 045011 — doi:10.1088/0953-2048/28/4/045011
+- Lacroix, C., et al. (2022), *Supercond. Sci. Technol.* 35, 055009 — doi:10.1088/1361-6668/ac56ff
+- van der Laan, D. C., et al. (2010), *Supercond. Sci. Technol.* 23(7), 072001 — doi:10.1088/0953-2048/23/7/072001
+- Simon, N. J., Drexler, E. S., & Reed, R. P. (1992), *Properties of Copper and Copper Alloys at Cryogenic Temperatures*, NIST Monograph 177
 
 ## Artifact Policy & Licensing
 - **Generated binaries:** compiled `docs/*.pdf` deliverables and 300-DPI `figures/*_300dpi.png` figures are intentionally not tracked in git (see `.gitignore`). They are generated locally and deterministically from source with `python scripts/build_docs.py` and `python scripts/generate_figures.py`, and are distributed through the release archives.

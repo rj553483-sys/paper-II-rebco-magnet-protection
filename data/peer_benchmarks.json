@@ -95,10 +95,15 @@
       -0.3,
       0.35
     ],
-    "reported_peak_hotspot_temperature_K": 185,
+    "computed_nominal_compact_ni_hotspot_K": 178.925,
+    "computed_nominal_tau_L_R_s": 47.7376,
+    "computed_nominal_MIITs_MA2_s": 0.004284,
+    "computed_adiabatic_nzpv_m_s": 0.1786,
+    "sparc_tfmc_open_circuit_30s_hotspot_K": 316.91,
     "hotspot_limit_K": 200,
     "baseline_field_T": 20,
     "operating_temperature_K": 4.2,
-    "contact_resistivity_uOhm_cm2": 15
+    "contact_resistivity_uOhm_cm2": 15,
+    "note": "Updated after replacing the prescribed exponential with the coupled Hahn (2011) NI equivalent-circuit + NIST cryogenic heat-balance ODE solver."
   }
 }
