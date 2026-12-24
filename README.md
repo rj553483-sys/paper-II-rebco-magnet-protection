@@ -43,7 +43,7 @@ $$\tau_{L/R} = \frac{L_{\text{pancake}}}{R_{\text{radial}}} \approx 1.0 - 3.0 \t
 | Parameter / Metric | Symbol / Notation | Benchmark Value | Units / Constraints |
 | :--- | :--- | :--- | :--- |
 | **Spacetime Algebra Signature** | $Cl_{1,3}$ | Lorentzian $\text{diag}(+,-,-,-)$ | Multivector Rotor Field |
-| **Turn-to-Turn Contact Resistivity** | $\rho_{\text{ct}}$ | **$15.0$** | $\mu\Omega\cdot\text{cm}^2$ ($1.5\times 10^{-11} \ \Omega\cdot\text{m}^2$) |
+| **Turn-to-Turn Contact Resistivity** | $\rho_{\text{ct}}$ | **$15.0$** | $\mu\Omega\cdot\text{cm}^2$ ($1.5 \times 10^{-9} \ \Omega\cdot\text{m}^2$) |
 | **Peak Hotspot Temperature Limit** | $T_{\text{max}}$ | **$\le 200.0$** | $\text{K}$ (Passive Bounding) |
 | **Circuit Decay Time Constant** | $\tau_{L/R}$ | **$1.0 - 3.0$** | $\text{seconds}$ |
 | **Reversible Elastic Strain Window** | $e_{\text{ax}}$ | **$-0.30\% \le e_{\text{ax}} \le +0.35\%$** | Dimensionless Elastic Operating Range |
@@ -113,3 +113,8 @@ If you use this repository or mathematical framework in your research, please ci
   note      = {ORCID: 0009-0009-7084-6523}
 }
 ```
+
+---
+
+## Unit Consistency Note (v1.1.0)
+- Turn-to-turn contact resistivity conversion verified: $\rho_{\text{ct}} = 15.0\,\mu\Omega\cdot\text{cm}^2 = 15.0 \times 10^{-6}\,\Omega \times 10^{-4}\,\text{m}^2 = 1.5 \times 10^{-9}\,\Omega\cdot\text{m}^2$ (corrected prior 100x unit-comment typo `1.5e-11` in `src/utils.py`).

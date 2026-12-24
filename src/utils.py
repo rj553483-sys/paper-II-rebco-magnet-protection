@@ -8,7 +8,7 @@ Core mathematical utilities for Paper II:
 import numpy as np
 
 RHO_CT_NOMINAL = 15.0  # uOhm.cm^2
-RHO_CT_SI = 15.0 * 1e-6 * 1e-4  # 1.5e-11 Ohm.m^2
+RHO_CT_SI = 15.0 * 1e-6 * 1e-4  # 1.5e-9 Ohm.m^2 (15 uOhm.cm^2 = 15e-6 * 1e-4 = 1.5e-9 Ohm.m^2)
 T_MAX_BOUND = 200.0  # Kelvin
 STRAIN_MIN_REVERSIBLE = -0.0030  # -0.30%
 STRAIN_MAX_REVERSIBLE = 0.0035   # +0.35%
