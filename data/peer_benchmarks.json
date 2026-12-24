@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "rj553483-sys/paper-II-rebco-magnet-protection",
+  "purpose": "Verified peer-reviewed reference values for Paper II (non-insulated REBCO quench protection and strain window). Every numeric value below was transcribed from the cited primary source or its published abstract/arXiv version. Nothing here is fitted, interpolated, or invented.",
+  "fabrication_policy": "Values are copied verbatim from the cited source. Where a source reports a range, the range is stored as [min, max]. Qualitative findings are stored as text with the source location.",
+  "references": {
+    "barth2015": {
+      "citation": "C. Barth, G. Mondonico, C. Senatore, Electro-mechanical properties of REBCO coated conductors from various industrial manufacturers at 77 K, self-field and 4.2 K, 19 T, Supercond. Sci. Technol. 28 (2015) 045011",
+      "doi": "10.1088/0953-2048/28/4/045011",
+      "open_access_version": "https://arxiv.org/abs/1502.06713",
+      "value_source_location": "arXiv:1502.06713 Table 2 (4.2 K, 19 T block) and Section 5",
+      "irreversible_tensile_axial_strain_limit_percent_4p2K_19T": {
+        "Bruker HTS": [
+          0.7,
+          0.72
+        ],
+        "Fujikura": [
+          0.55,
+          0.57
+        ],
+        "SuNAM": [
+          0.67,
+          0.69
+        ],
+        "SuperOx": [
+          0.45,
+          0.47
+        ],
+        "SuperPower": [
+          0.66,
+          0.68
+        ]
+      },
+      "overall_irreversible_strain_range_percent_text": "The irreversible strain limits range from 0.45 % for SuperOx tapes to 0.72 % for Bruker HTS tapes.",
+      "notes": "Tensile irreversible axial strain limits only; compressive limits are not tabulated in this source."
+    },
+    "hartwig2024_sparc_tfmc": {
+      "citation": "Z. S. Hartwig et al., The SPARC Toroidal Field Model Coil Program, IEEE Trans. Appl. Supercond. 34(2) (2024) 0600316",
+      "doi": "10.1109/TASC.2023.3332613",
+      "open_access_version": "https://arxiv.org/abs/2308.12301",
+      "peak_field_on_conductor_T": 20.1,
+      "terminal_current_at_peak_field_kA": 40.5,
+      "operating_temperature_K": 20,
+      "magnetic_stored_energy_MJ": 110,
+      "intentional_open_circuit_quench_terminal_current_kA": 31.5,
+      "inductive_quench_cascade_timescale_text": "predicted rapid (~3 s) inductive turn-to-turn and pancake-to-pancake quench cascades were clearly observed",
+      "quench_outcome_text": "intentionally not optimized for quench resiliency - and suffered localized thermal damage in response to an intentional open-circuit quench at 31.5 kA terminal current",
+      "value_source_location": "arXiv:2308.12301 abstract and Section on post-quench analysis"
+    },
+    "whyte2024_sparc_tfmc_tests": {
+      "citation": "D. G. Whyte et al., Experimental Assessment and Model Validation of the SPARC Toroidal Field Model Coil, IEEE Trans. Appl. Supercond. 34(2) (2024)",
+      "doi": "10.1109/TASC.2023.3332823",
+      "finding_text": "highly localized damage occurs during a programmed open circuit at operational conditions similar to those used in the SPARC tokamak",
+      "value_source_location": "Published abstract (Semantic Scholar / IEEE record)"
+    },
+    "korsun2025": {
+      "citation": "D. Korsun, N. Riva, Z. Hartwig, T. Golfinopoulos, Simplified Multiphysics Models for Open-Circuit Quench in Non-Insulated and Metal-Insulated Superconducting Magnets, IEEE Trans. Appl. Supercond. (2025)",
+      "doi": "10.1109/TASC.2025.3540989",
+      "finding_text": "the quench test of the SPARC Toroidal Field Model Coil (TFMC) demonstrated that passive protection is not universal for NI/MI coils, particularly coils with large stored energies per turn, high current densities, and macroscopic variations in Ic and Tcs along turns",
+      "value_source_location": "Published abstract"
+    },
+    "labombard2024_abstract": {
+      "citation": "B. LaBombard, Case in Point: Quench Response of the SPARC Toroidal Field Model Coil, IEEE CSC / SNF contributed abstract, October 2024 (conference abstract, not a journal article)",
+      "url": "https://snf.ieeecsc.org/media/abstract-case-point-quench-response-sparc-toroidal-field-model-coil",
+      "peer_reviewed": false,
+      "small_coils_text": "20 turn double-pancake coils (~10 cm dia. bore) operating with 10kA in conductor at 12K. With stored magnetic energy less than ~4kJ, these coils were self-protecting",
+      "tfmc_text": "the TFMC - constructed from 16 pancakes (256 turns) operating at 40kA and 20K with stored magnetic energy of 110MJ - decisively transitioned into the non-self-protecting category",
+      "open_circuit_radial_heating_text": "heating from open-circuit radial current flow is uniform throughout the coil, it is very low, at the level of ~10 W/m along the winding with an L/R decay time of ~3 hrs"
+    },
+    "hahn2011_no_insulation": {
+      "citation": "S. Hahn, D. K. Park, J. Bascunan, Y. Iwasa, HTS Pancake Coils Without Turn-to-Turn Insulation, IEEE Trans. Appl. Supercond. 21(3) (2011) 1592-1595",
+      "doi": "10.1109/TASC.2010.2093492",
+      "open_access_version": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7500450/",
+      "overcurrent_test_text": "an overcurrent test in which a current exceeding a coil's critical current by 2.3 times was performed",
+      "value_source_location": "Published abstract"
+    },
+    "lacroix2022_nzpv": {
+      "citation": "C. Lacroix et al., Normal zone propagation in various REBCO tape architectures, Supercond. Sci. Technol. 35 (2022) 055009",
+      "doi": "10.1088/1361-6668/ac56ff",
+      "conditions": "liquid nitrogen, 77 K, atmospheric pressure",
+      "nzpv_span_text": "The measured NZPVs span more than three orders of magnitude depending on the tape architectures.",
+      "max_nzpv_sample_Ag2_m_per_s": 6,
+      "max_nzpv_sample_Ag2_current_A": 650,
+      "value_source_location": "Abstract and Section 4 ('reaching up to 6 m s-1 at 650 A')"
+    },
+    "van_der_laan2010": {
+      "citation": "D. C. van der Laan, J. W. Ekin, J. F. Douglas, C. C. Clickner, T. C. Stauffer, L. Goodrich, Effect of strain, magnetic field and field angle on the critical current density of YBa2Cu3O7-delta coated conductors, Supercond. Sci. Technol. 23 (2010) 072001",
+      "doi": "10.1088/0953-2048/23/7/072001",
+      "finding_text": "At 76 K the critical current density is reduced by about 30% at -0.5% strain when a magnetic field of 5 T is applied parallel to the c-axis ... or 8 T ... in the ab-plane, compared to a reduction of only 13% in self-field.",
+      "value_source_location": "Published abstract (OpenAlex)"
+    }
+  },
+  "paper_II_claims_under_comparison": {
+    "reversible_axial_strain_window_percent": [
+      -0.3,
+      0.35
+    ],
+    "reported_peak_hotspot_temperature_K": 185,
+    "hotspot_limit_K": 200,
+    "baseline_field_T": 20,
+    "operating_temperature_K": 4.2,
+    "contact_resistivity_uOhm_cm2": 15
+  }
+}

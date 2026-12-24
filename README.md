@@ -1,7 +1,7 @@
 # Paper II — A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets
 
 ![Target Journal](https://img.shields.io/badge/Target%20Journal-Supercond.%20Sci.%20Technol.-1d4ed8)
-![Tests](https://img.shields.io/badge/pytest-12%2F12%20passing-0f766e)
+![Tests](https://img.shields.io/badge/pytest-22%2F22%20passing-0f766e)
 ![Field](https://img.shields.io/badge/Baseline%20Field-20%20T%20%40%204.2%20K-0f172a)
 ![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
 [![CI](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml)
@@ -41,7 +41,7 @@ $$\rho_{ct} = 15.0\ \mu\Omega\cdot\text{cm}^2 = 15.0\times 10^{-6}\ \Omega \time
 pip install -r requirements.txt
 pip install -e . --no-deps           # editable install of the src/ package (pyproject.toml)
 python -m src.constants_loader        # shared-constants schema + solver-parameter consistency report
-python -m pytest -v                             # 12/12 automated unit tests
+python -m pytest -v                             # 22/22 automated unit tests
 python3 src/solver.py                 # Run solver & benchmark export
 python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
 pip install weasyprint                # PDF build dependency
@@ -55,6 +55,7 @@ python3 scripts/build_docs.py         # Rebuild journal-grade docs/*.pdf deliver
 - `scripts/generate_figures.py` — Publication figure generator
 - `tests/test_rebco.py` — Automated SI-unit & strain-window test suite
 - `figures/figure{1,2}_vector.svg` — Publication-grade vector figures (300-DPI PNGs via `scripts/generate_figures.py`)
+- `data/peer_benchmarks.json`, `tests/test_peer_benchmarks.py` — Verified peer-reviewed reference values (Barth et al. 2015 strain limits; SPARC TFMC Hartwig et al. 2024 / Whyte et al. 2024; Korsun et al. 2025; Hahn et al. 2011; Lacroix et al. 2022 NZPV; van der Laan et al. 2010) and audit tests comparing the solver against them, including documented discrepancies.
 - `docs/` — `Main_Manuscript.pdf`, `Supplementary_Information.pdf`, `Highlights.pdf`, `Cover_Letter.pdf` (generated locally via `scripts/build_docs.py`; not tracked in git)
 
 > **Binary artifacts:** The repository tracks the vector SVG figures. The 300-DPI PNG figures and the `docs/*.pdf` deliverables are generated locally with the commands above (`scripts/build_docs.py` embeds the committed SVG figures) and are included in the accompanying release archive.

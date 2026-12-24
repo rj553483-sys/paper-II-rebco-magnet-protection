@@ -1,5 +1,11 @@
 # Changelog
 
+## Peer-Reviewed Benchmark Fixtures — 2026-12-24
+
+- Added `data/peer_benchmarks.json` with published reference values transcribed from primary sources (Barth, Mondonico & Senatore 2015 irreversible tensile strain limits at 4.2 K, 19 T; Hartwig et al. 2024 SPARC TFMC; Whyte et al. 2024; Korsun et al. 2025; Hahn et al. 2011; Lacroix et al. 2022 NZPV; van der Laan et al. 2010), each with DOI/URL and source location.
+- Added `tests/test_peer_benchmarks.py` (10 tests). They confirm the +0.35 % tensile edge of the strain window lies below the lowest published irreversible tensile limit (0.45 %), and they record audited discrepancies: the solver hot-spot trajectory does not depend on rho_ct, rises monotonically toward 200 K (199.75 K at 10 s), so the reported 185.0 K is an intermediate value near t = 3.85 s rather than a peak; and no NZPV is computed.
+- README test badge updated to 22/22.
+
 ## Repository Metadata Polish - 2026-12-24
 
 - Added live GitHub Actions CI badge to `README.md`.
