@@ -8,7 +8,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25610734.svg)](https://doi.org/10.5281/zenodo.25610734)
 
 **Author:** Jacob J. Rasmussen (ORCID: `0009-0009-7084-6523`)
-**Affiliation:** Jacob J. Rasmussen — Independent Researcher, CVTC STEM Division (Chippewa Valley Technical College), Wisconsin, USA
+**Affiliation:** Jacob J. Rasmussen — Independent Researcher, Wisconsin, USA
 
 > [!NOTE]
 > **Scope & Status:** Tier 2 — Coupled 0D/1D Electro-Thermal Screening Module (Paper II, NI REBCO quench protection). **Validity boundary:** Lumped equivalent-circuit (Hahn et al. 2011) and adiabatic/cooled hot-spot ODE screening with NIST cryogenic material properties. It is **not** a 3D electromagnetic/thermal FEM quench simulation and makes no claim of experimental validation.
