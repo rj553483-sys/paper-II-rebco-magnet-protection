@@ -5,6 +5,10 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+
+# Deterministic SVG output: stable element IDs across runs (matplotlib >= 3.x)
+matplotlib.rcParams['svg.hashsalt'] = 'paper-II-rebco-magnet-protection'
+SVG_METADATA = {'Date': None, 'Creator': None}
 import numpy as np
 
 plt.rcParams.update({
@@ -73,7 +77,7 @@ fig.suptitle('Paper II: Non-Insulated REBCO Magnet Electromechanical & Passive Q
              fontsize=12.5, fontweight='bold', y=1.02)
 plt.tight_layout()
 fig.savefig(os.path.join(FIG_DIR, 'figure1_300dpi.png'), dpi=300)
-fig.savefig(os.path.join(FIG_DIR, 'figure1_vector.svg'))
+fig.savefig(os.path.join(FIG_DIR, 'figure1_vector.svg'), metadata=SVG_METADATA)
 plt.close(fig)
 
 # --- FIGURE 2: Parametric Contact Resistivity Design Space ---
@@ -98,6 +102,6 @@ ax.legend(loc='upper left', fontsize=8.3)
 ax.set_title('Paper II: Parametric Contact Resistivity & Quench Safety Margin')
 plt.tight_layout()
 fig.savefig(os.path.join(FIG_DIR, 'figure2_300dpi.png'), dpi=300)
-fig.savefig(os.path.join(FIG_DIR, 'figure2_vector.svg'))
+fig.savefig(os.path.join(FIG_DIR, 'figure2_vector.svg'), metadata=SVG_METADATA)
 plt.close(fig)
 print("Paper II figures generated.")
