@@ -1,0 +1,21 @@
+{
+  "title": "paper-II-rebco-magnet-protection: Passive Quench Protection and Radial Shunting in Non-Insulated REBCO Magnets",
+  "description": "<p>Screening-model solver, verification tests, data, and figures for passive quench protection and radial shunting in non-insulated REBCO high-field fusion magnets.</p>",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rasmussen, Jacob James",
+      "affiliation": "Chippewa Valley Technical College (STEM Division)",
+      "orcid": "0009-0009-7084-6523"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "fusion energy",
+    "REBCO",
+    "high-temperature superconductor",
+    "quench protection",
+    "magnets"
+  ],
+  "access_right": "open"
+}

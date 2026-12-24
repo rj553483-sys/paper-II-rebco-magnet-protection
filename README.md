@@ -1,9 +1,10 @@
 # Paper II — A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets
 
 ![Target Journal](https://img.shields.io/badge/Target%20Journal-Supercond.%20Sci.%20Technol.-1d4ed8)
-![Tests](https://img.shields.io/badge/pytest-8%2F8%20passing-0f766e)
+![Tests](https://img.shields.io/badge/pytest-12%2F12%20passing-0f766e)
 ![Field](https://img.shields.io/badge/Baseline%20Field-20%20T%20%40%204.2%20K-0f172a)
 ![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
+[![CI](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml)
 
 **Author:** Jacob James Rasmussen (ORCID: `0009-0009-7084-6523`)
 **Affiliation:** Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)
@@ -40,7 +41,7 @@ $$\rho_{ct} = 15.0\ \mu\Omega\cdot\text{cm}^2 = 15.0\times 10^{-6}\ \Omega \time
 pip install -r requirements.txt
 pip install -e . --no-deps           # editable install of the src/ package (pyproject.toml)
 python -m src.constants_loader        # shared-constants schema + solver-parameter consistency report
-python -m pytest -v                             # 8/8 automated unit tests
+python -m pytest -v                             # 12/12 automated unit tests
 python3 src/solver.py                 # Run solver & benchmark export
 python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
 pip install weasyprint                # PDF build dependency
