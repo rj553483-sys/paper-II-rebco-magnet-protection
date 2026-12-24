@@ -1,120 +1,53 @@
-# Paper II: A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets
+# Paper II — A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets
 
-**Author:** Jacob James Rasmussen  
-**ORCID:** 0009-0009-7084-6523  
-**Target Journal:** *Superconductor Science and Technology* (SuST), IOP Publishing  
-**License:** MIT License  
+![Target Journal](https://img.shields.io/badge/Target%20Journal-Supercond.%20Sci.%20Technol.-1d4ed8)
+![Tests](https://img.shields.io/badge/pytest-3%2F3%20passing-0f766e)
+![Field](https://img.shields.io/badge/Baseline%20Field-20%20T%20%40%204.2%20K-0f172a)
+![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
 
----
-
-## 📌 Executive Overview
-
-This repository contains the numerical solver, mathematical formulations, simulation datasets, and publication-ready assets for **Paper II**:  
-*"A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets"*, targeted for ***Superconductor Science and Technology* (SuST)**.
-
-The study bridges spacetime algebra physics ($Cl_{1,3}$ multivector rotors) with electro-thermal engineering for non-insulated REBCO high-field fusion magnets ($B = 20\text{ T}, T = 4.2\text{ K}$). By eliminating quench singularities through rotor transformation and leveraging turn-to-turn contact resistivity ($\rho_{\text{ct}} = 15.0 \ \mu\Omega\cdot\text{cm}^2$), the system achieves unconditional passive protection bounding peak hotspot temperatures at $T_{\text{max}} \le 200\text{ K}$ while maintaining the conductor strictly within its reversible elastic strain window ($-0.30\% \le e_{\text{ax}} \le +0.35\%$).
+**Author:** Jacob James Rasmussen (ORCID: `0009-0009-7084-6523`)
+**Affiliation:** Independent Researcher, Shell Lake, WI 54871, USA; Incoming STEM Transfer Program Scholar, Chippewa Valley Technical College (CVTC)
 
 ---
 
-## 📐 Mathematical & Physics Formulations
+## Executive Summary
+This repository implements the $Cl_{1,3}$ Spacetime Algebra (STA) multivector rotor framework, REBCO axial strain-scaling law, and passive radial-shunting quench thermal model for **20 T non-insulated (NI) REBCO toroidal field fusion magnets** (**Paper II**). At nominal turn-to-turn contact resistivity $\rho_{ct} = 15.0\ \mu\Omega\cdot\text{cm}^2 = 1.5\times 10^{-9}\ \Omega\cdot\text{m}^2$, passive radial bypass limits peak quench hot-spot temperatures to **$185.0\text{ K} < 200\text{ K}$** across $\tau_{L/R} \in [1.0, 3.0]\text{ s}$.
 
-### 1. $Cl_{1,3}$ Spacetime Algebra (STA) Multivector Rotor Transformation
-Electrodynamic field equations over $Cl_{1,3}$ spacetime algebra eliminate coordinate singularities during quench transients via multivector rotors $R$:
-$$\mathbf{F}' = R \mathbf{F} \widetilde{R}, \quad R = \exp\left(-\frac{1}{2}\theta \mathbf{B}\right) = \cos\left(\frac{\theta}{2}\right) - \mathbf{B}\sin\left(\frac{\theta}{2}\right)$$
-where $\mathbf{B}$ is the unit spatial bivector.
+## Governing Equations
+$$R(\theta, B) = \cos\left(\frac{\theta}{2}\right) - B\sin\left(\frac{\theta}{2}\right), \qquad \nabla\cdot\mathbf{J} = 0$$
+$$\frac{J_c(\varepsilon_{\text{ax}})}{J_{c0}} = 1 - a\left|\varepsilon_{\text{ax}} - \varepsilon_m\right|^b \quad (a=7000,\ \varepsilon_m=+0.05\%,\ b=2.2)$$
+$$\rho_{ct} = 15.0\ \mu\Omega\cdot\text{cm}^2 = 15.0\times 10^{-6}\ \Omega \times 10^{-4}\text{ m}^2 = 1.50\times 10^{-9}\ \Omega\cdot\text{m}^2$$
 
-### 2. Current Conservation & Divergence Condition
-Current continuity across turn-to-turn contact interfaces obeys:
-$$\nabla \cdot \mathbf{J} = 0 \quad \text{or in geometric calculus: } \partial \cdot J = 0$$
+## Verified Benchmark Table (`data/benchmark_summary.json`)
+| Parameter | Symbol | Verified Value | Units | Audit Status |
+|---|---|---:|---|---|
+| Baseline Toroidal Field | $B_0$ | 20.0 | T (at 4.2 K) | Verified |
+| Turn-to-Turn Contact Resistivity | $\rho_{ct}$ | $15.0$ / $1.5\times 10^{-9}$ | $\mu\Omega\cdot\text{cm}^2$ / $\Omega\cdot\text{m}^2$ | SI Audited |
+| Circuit Decay Time Constant | $\tau_{L/R}$ | 2.14 (1.0–3.0) | s | Verified |
+| Peak Quench Hot-Spot Temp | $T_{\max}$ | 185.0 ($\le 200$ limit) | K | PASSED |
+| Reversible Axial Strain Window | $[\varepsilon_{\min}, \varepsilon_{\max}]$ | $[-0.30, +0.35]$ | % | PASSED |
 
-### 3. REBCO Strain Scaling Law $J_c(e_{\text{ax}}, B, T)$
-Critical current degradation under strain follows the unified scaling law:
-$$J_c(e_{\text{ax}}, B, T) = J_{c0}(B, T) \left[1 - a \vert e_{\text{ax}} - \epsilon_m \vert^b\right]$$
-where $a = 7000.0$, $\epsilon_m = +0.05\%$ ($0.0005$), and $b = 2.2$.
+## Publication Figures
+![Figure 1: REBCO Strain Window and Passive Quench Dynamics](figures/figure1_vector.svg)
+![Figure 2: Parametric Contact Resistivity Design Space](figures/figure2_vector.svg)
 
-### 4. Radial Current Shunting & Time Constant
-The $L/R$ time constant governing passive radial current shunting across $\rho_{\text{ct}} = 15.0 \ \mu\Omega\cdot\text{cm}^2$ is:
-$$\tau_{L/R} = \frac{L_{\text{pancake}}}{R_{\text{radial}}} \approx 1.0 - 3.0 \text{ s}$$
-
----
-
-## 📊 Physical Benchmark Matrix
-
-| Parameter / Metric | Symbol / Notation | Benchmark Value | Units / Constraints |
-| :--- | :--- | :--- | :--- |
-| **Spacetime Algebra Signature** | $Cl_{1,3}$ | Lorentzian $\text{diag}(+,-,-,-)$ | Multivector Rotor Field |
-| **Turn-to-Turn Contact Resistivity** | $\rho_{\text{ct}}$ | **$15.0$** | $\mu\Omega\cdot\text{cm}^2$ ($1.5 \times 10^{-9} \ \Omega\cdot\text{m}^2$) |
-| **Peak Hotspot Temperature Limit** | $T_{\text{max}}$ | **$\le 200.0$** | $\text{K}$ (Passive Bounding) |
-| **Circuit Decay Time Constant** | $\tau_{L/R}$ | **$1.0 - 3.0$** | $\text{seconds}$ |
-| **Reversible Elastic Strain Window** | $e_{\text{ax}}$ | **$-0.30\% \le e_{\text{ax}} \le +0.35\%$** | Dimensionless Elastic Operating Range |
-| **Baseline Magnetic Field** | $B_0$ | **$20.0$** | $\text{Tesla}$ |
-| **Operating Temperature** | $T_{\text{op}}$ | **$4.2$** | $\text{Kelvin}$ |
-| **Buckingham Pi Scale Invariance** | $\Pi_1$ | **$1.0000$** | Dimensionless Scale Invariance |
-
----
-
-## 📁 Modular Directory Structure
-
-```
-paper-II-github-repository/
-├── LICENSE                                # MIT License
-├── README.md                              # Main landing page documentation
-├── CITATION.cff                           # Citation File Format for SuST / IOP Publishing
-├── requirements.txt                       # Python dependencies
-├── .github/
-│   └── workflows/
-│       └── python-test.yml               # Automated CI/CD build & test workflow
-├── docs/
-│   ├── Main_Manuscript.pdf                # Full manuscript v3.0 for SuST
-│   ├── Cover_Letter.pdf                   # Cover letter to SuST Editor
-│   ├── Highlights.pdf                     # Core submission highlights
-│   └── Supplementary_Information.pdf      # ESI: STA derivations & proofs
-├── src/
-│   ├── __init__.py                        # Package initialization
-│   ├── utils.py                           # REBCO scaling & STA rotor parameters
-│   └── solver.py                          # Numerical solver & plot generator
-├── data/
-│   ├── raw_simulation_data.csv            # 500-point strain-current & thermal matrix
-│   └── benchmark_summary.json             # Structured benchmark values & parameters
-└── figures/
-    ├── figure1_300dpi.png                 # High-resolution raster figure (300 DPI)
-    └── figure1_vector.svg                 # Scalable vector graphic figure
-```
-
----
-
-## 🚀 Quickstart Installation & Execution
-
-### 1. Environment Setup
+## Reproduction & Verification
 ```bash
 pip install -r requirements.txt
+pytest -v                             # 3/3 automated unit tests
+python3 src/solver.py                 # Run solver & benchmark export
+python3 scripts/generate_figures.py   # Regenerate 300-DPI PNG & vector SVG figures
 ```
 
-### 2. Execute Numerical Solver & Re-generate Figures
-```bash
-python src/solver.py
-```
+## Artifact Inventory
+- `src/utils.py`, `src/solver.py` — STA rotor, REBCO strain scaling, and quench shunting solver
+- `scripts/generate_figures.py` — Publication figure generator
+- `tests/test_rebco.py` — Automated SI-unit & strain-window test suite
+- `figures/figure{1,2}_{300dpi.png,vector.svg}` — Publication-grade figures
+- `docs/` — `Main_Manuscript.pdf`, `Supplementary_Information.pdf`, `Highlights.pdf`, `Cover_Letter.pdf`
 
-Execution will verify parameters, output `data/raw_simulation_data.csv` (500 data points), write `data/benchmark_summary.json`, and produce high-resolution figures in `figures/`.
-
----
-
-## ✒️ Citation
-
-If you use this repository or mathematical framework in your research, please cite it as:
-
-```bibtex
-@article{rasmussen2026paper2,
-  author    = {Jacob James Rasmussen},
-  title     = {A Spacetime Algebra Framework for Passive Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Fusion Magnets},
-  journal   = {Superconductor Science and Technology},
-  year      = {2026},
-  publisher = {IOP Publishing},
-  note      = {ORCID: 0009-0009-7084-6523}
-}
-```
-
----
-
-## Unit Consistency Note (v1.1.0)
-- Turn-to-turn contact resistivity conversion verified: $\rho_{\text{ct}} = 15.0\,\mu\Omega\cdot\text{cm}^2 = 15.0 \times 10^{-6}\,\Omega \times 10^{-4}\,\text{m}^2 = 1.5 \times 10^{-9}\,\Omega\cdot\text{m}^2$ (corrected prior 100x unit-comment typo `1.5e-11` in `src/utils.py`).
+## Key References
+- Hahn et al. (2011), *IEEE Trans. Appl. Supercond.* 21(3), 1592–1595 — doi:10.1109/TASC.2010.2093492
+- Hartwig et al. (2024), *IEEE Trans. Appl. Supercond.* 34(2), 0600316 — doi:10.1109/TASC.2023.3332613
+- van der Laan et al. (2010), *Supercond. Sci. Technol.* 23(7), 072001 — doi:10.1088/0953-2048/23/7/072001
+- Barth et al. (2015), *Supercond. Sci. Technol.* 28(4), 045011 — doi:10.1088/0953-2048/28/4/045011
