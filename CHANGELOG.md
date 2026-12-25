@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.1.1 — 2026-12-24 (Batch 2 checklist)
+
+- Re-rendered Figures 1-2 at 300 dpi and inspected legends and callouts; they were readable and not clipped, and plotted values were unchanged. Added REPRODUCIBILITY.md, LICENSE-CC-BY-4.0.txt, and a README Scope & Limitations box.
+
+
 ## Coupled Electro-Thermal NI Quench ODE Remediation — 2026-12-24
 
 - **Replaced prescribed hot-spot exponential with a genuine coupled thermal-electromagnetic ODE solver** (`scipy.integrate.solve_ivp`, Radau) in `src/solver.py`:

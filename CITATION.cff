@@ -4,16 +4,17 @@ authors:
   - family-names: "Rasmussen"
     given-names: "Jacob James"
     orcid: "https://orcid.org/0009-0009-7084-6523"
+    affiliation: "Independent Researcher, Wisconsin, USA"
 title: "paper-II-rebco-magnet-protection"
-version: "2.1.0"
+version: "2.1.1"
 date-released: "2026-12-24"
 license: MIT
 repository-code: "https://github.com/rj553483-sys/paper-II-rebco-magnet-protection"
-doi: "10.5281/zenodo.25610734"
+doi: "10.5281/zenodo.25610733"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25610734"
-    description: "Zenodo archive of version 2.1.0 (this version)"
+    description: "Zenodo archive of the previous version 2.1.0"
   - type: doi
     value: "10.5281/zenodo.25610733"
     description: "Zenodo concept DOI (all versions)"

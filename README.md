@@ -1,11 +1,18 @@
 # Paper II — Coupled Electro-Thermal Quench Protection and Radial Shunting in Non-Insulated REBCO High-Field Magnets
 
+## Scope & Limitations
+
+> **(a) Claim tested:** coupled 0D/1D electro-thermal screening of non-insulated REBCO quench protection, including hot-spot temperature versus turn-to-turn contact resistivity and the axial strain window.  
+> **(b) Not proven:** this is lumped-circuit / ODE screening, not a 3D electromagnetic-thermal FEM quench simulation, and it is not experimental validation; passive protection is scale-dependent.  
+> **(c) Would falsify it:** measured hot-spot temperatures or dump times on the modeled coil that fall outside the ODE trajectories, or strain tests that contradict the reversible-window bounds used.  
+
+
 ![Target Journal](https://img.shields.io/badge/Target%20Journal-Supercond.%20Sci.%20Technol.-1d4ed8)
 ![Tests](https://img.shields.io/badge/pytest-29%2F29%20passing-0f766e)
 ![Field](https://img.shields.io/badge/Baseline%20Field-20%20T%20%40%204.2%20K-0f172a)
 ![ORCID](https://img.shields.io/badge/ORCID-0009--0009--7084--6523-475569)
 [![CI](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml/badge.svg)](https://github.com/rj553483-sys/paper-II-rebco-magnet-protection/actions/workflows/python-test.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25610734.svg)](https://doi.org/10.5281/zenodo.25610734)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25610733.svg)](https://doi.org/10.5281/zenodo.25610733)
 
 **Author:** Jacob J. Rasmussen (ORCID: `0009-0009-7084-6523`)
 **Affiliation:** Jacob J. Rasmussen — Independent Researcher, Wisconsin, USA
@@ -87,4 +94,4 @@ python scripts/build_docs.py         # Rebuild journal-grade docs/*.pdf delivera
 ## Artifact Policy & Licensing
 - **Generated binaries:** compiled `docs/*.pdf` deliverables and 300-DPI `figures/*_300dpi.png` figures are intentionally not tracked in git (see `.gitignore`). They are generated locally and deterministically from source with `python scripts/build_docs.py` and `python scripts/generate_figures.py`, and are distributed through the release archives.
 - **Licensing:** MIT for code (`LICENSE`); CC BY 4.0 for manuscript prose, tables and figures.
-- **Citation:** see `CITATION.cff` (ORCID `0009-0009-7084-6523`). Zenodo DOI: [`10.5281/zenodo.25610734`](https://doi.org/10.5281/zenodo.25610734) (concept DOI [`10.5281/zenodo.25610733`](https://doi.org/10.5281/zenodo.25610733)).
+- **Citation:** see `CITATION.cff` (ORCID `0009-0009-7084-6523`). Zenodo concept DOI: [`10.5281/zenodo.25610733`](https://doi.org/10.5281/zenodo.25610733) (concept DOI [`10.5281/zenodo.25610733`](https://doi.org/10.5281/zenodo.25610733)).
